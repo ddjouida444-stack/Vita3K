@@ -3,6 +3,7 @@ package org.vita3k.emulator
 import org.vita3k.emulator.data.EmulatorConfig
 import org.vita3k.emulator.data.InstallCallback
 import org.vita3k.emulator.data.NativeAppInfo
+import org.vita3k.emulator.data.NativeCheatEntry
 import org.vita3k.emulator.data.NativeTrophyCollection
 import org.vita3k.emulator.data.NativeUser
 
@@ -156,5 +157,23 @@ object NativeLib {
      * where "true" means the module is in [currentModules].
      */
     external fun getModulesList(currentModules: Array<String>): Array<String>
+
+    // --- Cheats ---
+    /** Returns whether the global enable-cheats master switch is enabled. */
+    external fun isCheatsMasterEnabled(): Boolean
+    /** Updates the global enable-cheats master switch, persists config, and applies immediately. */
+    external fun setCheatsMasterEnabled(enabled: Boolean): Boolean
+    /** Returns the active cheat file path, or the cheats directory if none is loaded. */
+    external fun getLoadedCheatFilePath(): String
+    /** Returns all cheat entries loaded for the currently running game. */
+    external fun getLoadedCheatEntries(): Array<NativeCheatEntry>?
+    /** Enables or disables a single loaded cheat by index immediately while running. */
+    external fun setCheatEnabled(index: Int, enabled: Boolean): Boolean
+    /** Enables or disables all loaded cheats immediately while running. */
+    external fun setAllCheatsEnabled(enabled: Boolean): Boolean
+    /** Saves the current enabled states (_V1/_V0) back to the active cheat file. */
+    external fun saveCheats(): Boolean
+    /** Reloads the active game's cheat file from disk without restarting the game. */
+    external fun reloadCheats(): Boolean
 
 }
