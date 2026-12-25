@@ -35,6 +35,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -120,11 +121,16 @@ object EmulationPauseMenuHost {
     }
 }
 
-private enum class PauseMenuTab(val labelRes: Int, val icon: ImageVector) {
-    Session(R.string.emulation_tab_session, Icons.Default.Pause),
-    Controls(R.string.emulation_tab_controls, Icons.Default.TouchApp),
-    Controller(R.string.emulation_tab_controller, Icons.Default.SportsEsports),
-    Settings(R.string.emulation_tab_settings, Icons.Default.Settings)
+private enum class PauseMenuTab(
+    val labelRes: Int? = null,
+    val fallbackLabel: String = "",
+    val icon: ImageVector
+) {
+    Session(labelRes = R.string.emulation_tab_session, icon = Icons.Default.Pause),
+    Cheats(fallbackLabel = "Cheats", icon = Icons.Default.Code),
+    Controls(labelRes = R.string.emulation_tab_controls, icon = Icons.Default.TouchApp),
+    Controller(labelRes = R.string.emulation_tab_controller, icon = Icons.Default.SportsEsports),
+    Settings(labelRes = R.string.emulation_tab_settings, icon = Icons.Default.Settings)
 }
 
 private fun formatRestartRequiredSettings(
@@ -431,6 +437,12 @@ private fun PauseDrawer(
                     onOpenSettingsTab = onOpenSettingsTab,
                     onNeedsRestart = onNeedsRestart
                 )
+                PauseMenuTab.Cheats -> CheatsTab(
+                    titleId = uiState.titleId,
+                    onStatusMessage = { message ->
+                        sessionViewModel.showStatusMessage(message)
+                    }
+                )
                 PauseMenuTab.Controls -> ControlsTab(
                     activity = activity,
                     sessionViewModel = sessionViewModel,
@@ -532,7 +544,7 @@ private fun PauseTabRow(
                 },
                 label = {
                     Text(
-                        text = stringResource(tab.labelRes),
+                        text = tab.labelRes?.let { stringResource(it) } ?: tab.fallbackLabel,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
